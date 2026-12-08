@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribe V2 Demo Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Tribe V2 Demo Demo</h1>
+  <p>Give it something that moves you. A text is rewritten again and again until a model predicts a brain response close to the one your reference creates.</p>
+</header>
+
+<main>
+  <section class="col">
+    <div class="panel">
+      <h2>What should we analyze ?</h2>
+      <div class="tabs">
+        <button id="tText" aria-pressed="true">Text</button>
+        <button id="tVid" aria-pressed="false">Video</button>
+      </div>
+      <textarea id="txt" aria-label="Reference text">Insert text here...</textarea>
+      <label class="drop" id="drop" for="file">Drop a video here or click to choose one<input id="file" type="file" accept="video/*" hidden></label>
+      <button class="go" id="go">Start analyzing</button>
+    </div>
+    <div class="panel">
+      <h2>How to read the analysis</h2>
+      <p class="note">Each dot is a candidate text. The higher it sits, the closer its predicted brain response is to the reference, in the emotion-related regions. The orange line follows the best text of each generation.</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="panel stage" aria-label="Evolution of the texts">
+      <div class="hud"><span id="gen">Generation 0 of 15</span><b id="best">Waiting</b></div>
+      <canvas id="plot"></canvas>
+      <div class="scrub">
+        <span id="status">Ready</span>
+        <button id="stop" disabled>Stop</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Emotion-matched text</h2>
+      <p id="final">The best text appears here when the loop ends.</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="panel">
+      <h2>Best texts this generation</h2>
+      <ol id="top"><li>Nothing yet.</li></ol>
+    </div>
+  </section>
+</main>
+
+<script>
+// The page only displays what the server reports at /status:
+// { state, generation, max_generations, final_text, error,
+//   history: [ { generation, candidates: [ { text, score } ] } ] }
+
+const $ = id => document.getElementById(id);
+const STATUS = { idle: 'Ready', running: 'Running', done: 'Done', stopped: 'Stopped', error: 'Something went wrong' };
+const canvas = $('plot');
+
+let job = { state: 'idle', generation: 0, max_generations: 15, history: [], final_text: '', error: '' };
+let mode = 'text';
+let videoFile = null;
+let timer = null;
+
+const esc = s => Object.assign(document.createElement('p'), { textContent: s }).innerHTML;
+const ranked = generation => [...generation.candidates].sort((a, b) => b.score - a.score);
+
+
+/* Drawing */
+
+function draw() {
+  const rect = canvas.getBoundingClientRect();
+  const d = devicePixelRatio || 1;
+  canvas.width = rect.width * d;
+  canvas.height = rect.height * d;
+  const g = canvas.getContext('2d');
+  g.setTransform(d, 0, 0, d, 0, 0);
+
+  const w = rect.width;
+  const h = rect.height;
+  const left = 56, right = 28, top = 96, bottom = 40;
+  const n = job.max_generations;
+  const scores = job.history.flatMap(gen => gen.candidates.map(c => c.score));
+  const lo = Math.min(0, ...scores);
+  const hi = Math.max(0.5, ...scores) + 0.05;
+  const x = gen => left + (gen - 1) / Math.max(1, n - 1) * (w - left - right);
+  const y = s => top + (1 - (s - lo) / (hi - lo)) * (h - top - bottom);
+
+  g.font = '12px "Bricolage Grotesque", Helvetica, Arial, sans-serif';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#666B90';
+  g.strokeStyle = '#C9CEE3';
+  g.lineWidth = 1;
+
+  g.textAlign = 'right';
+  for (let v = Math.ceil(lo * 4) / 4; v <= hi + 1e-9; v += 0.25) {
+    g.beginPath();
+    g.moveTo(left, y(v));
+    g.lineTo(w - right, y(v));
+    g.stroke();
+    g.fillText(v.toFixed(2), left - 10, y(v));
+  }
+
+  g.textAlign = 'center';
+  for (let gen = 1; gen <= n; gen++) g.fillText(gen, x(gen), h - bottom + 20);
+
+  if (!job.history.length) {
+    g.font = '16px "Bricolage Grotesque", Helvetica, Arial, sans-serif';
+    g.fillText('Press "Start analyzing" to begin.', w / 2, h / 2);
+    return;
+  }
+
+  const bests = [];
+  job.history.forEach(gen => {
+    const list = ranked(gen);
+    list.forEach((c, i) => {
+      g.beginPath();
+      g.arc(x(gen.generation) + ((i * 7) % 11 - 5) * 1.6, y(c.score), 5, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(106, 76, 255, 0.35)';
+      g.fill();
+    });
+    bests.push([x(gen.generation), y(list[0].score)]);
+  });
+
+  g.beginPath();
+  bests.forEach(([bx, by], i) => (i ? g.lineTo(bx, by) : g.moveTo(bx, by)));
+  g.strokeStyle = '#E0237A';
+  g.lineWidth = 2;
+  g.stroke();
+
+  g.fillStyle = '#E0237A';
+  bests.forEach(([bx, by]) => {
+    g.beginPath();
+    g.arc(bx, by, 6, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+function render() {
+  const running = job.state === 'running';
+  const last = job.history[job.history.length - 1];
+
+  $('go').disabled = running;
+  $('stop').disabled = !running;
+  $('gen').textContent = `Generation ${job.generation} of ${job.max_generations}`;
+  $('best').textContent = last ? 'Best score ' + ranked(last)[0].score.toFixed(2) : 'Waiting';
+  $('status').textContent = STATUS[job.state] + (job.error ? ': ' + job.error : '');
+  $('top').innerHTML = last
+    ? ranked(last).slice(0, 3).map(c => `<li>${esc(c.text)}<small>${c.score.toFixed(2)}</small></li>`).join('')
+    : '<li>Nothing yet.</li>';
+  $('final').textContent = job.final_text || 'The best text appears here when the loop ends.';
+  draw();
+}
+
+
+/* Talking to the server */
+
+async function poll() {
+  try {
+    job = await (await fetch('/status')).json();
+    render();
+    if (job.state !== 'running'){
+      // Job done //or// Error occured
+      // IMG_CALL
+      clearInterval(timer);
+    } 
+  } catch (error) {
+    clearInterval(timer);
+    $('status').textContent = 'Cannot reach the server.';
+  }
+}
+
+$('go').onclick = async () => {
+  const body = new FormData();
+  if (mode === 'video') {
+    if (!videoFile) {
+      $('status').textContent = 'Choose a video first.';
+      return;
+    }
+    body.append('video', videoFile);
+  } else {
+    body.append('text', $('txt').value);
+  }
+
+  const response = await fetch('/start', { method: 'POST', body });
+  if (!response.ok) {
+    $('status').textContent = (await response.json()).error;
+    return;
+  }
+  clearInterval(timer);
+  timer = setInterval(poll, 800);
+  poll();
+};
+
+$('stop').onclick = () => fetch('/stop', { method: 'POST' });
+
+
+/* Input controls */
+
+function setMode(m) {
+  mode = m;
+  $('tText').setAttribute('aria-pressed', m === 'text');
+  $('tVid').setAttribute('aria-pressed', m === 'video');
+  $('txt').style.display = m === 'text' ? 'block' : 'none';
+  $('drop').classList.toggle('on', m === 'video');
+}
+
+$('tText').onclick = () => setMode('text');
+$('tVid').onclick = () => setMode('video');
+$('file').onchange = e => {
+  videoFile = e.target.files[0];
+  if (videoFile) $('drop').firstChild.textContent = videoFile.name + ' (ready)';
+};
+
+addEventListener('resize', draw);
+render();
+// Show the server's run, including one started from another tab, and follow it while it runs.
+poll().then(() => { if (job.state === 'running') timer = setInterval(poll, 800); });
+</script>
+</body>
+</html>
