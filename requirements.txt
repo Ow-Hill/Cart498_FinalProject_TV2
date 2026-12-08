@@ -1,0 +1,7 @@
+flask
+
+# For USE_TRIBE / USE_LLM (tribe_v3.py). On a Mac these are already in ~/.venvs/tribe-evo (setup_mac.sh).
+# tribev2[plotting] @ git+https://github.com/facebookresearch/tribev2.git
+# nilearn
+# pandas
+# transformers   # Qwen/Qwen2.5-0.5B-Instruct

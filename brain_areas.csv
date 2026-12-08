@@ -1,0 +1,75 @@
+label,name,functions
+G_and_S_frontomargin,fronto-marginal gyrus,self & others
+G_and_S_occipital_inf,inferior occipital gyrus,vision
+G_and_S_paracentral,paracentral lobule (legs and feet),movement & touch
+G_and_S_subcentral,subcentral gyrus (mouth and throat),movement & touch
+G_and_S_transv_frontopol,frontal pole,self & others
+G_and_S_cingul-Ant,anterior cingulate,emotion
+G_and_S_cingul-Mid-Ant,mid-anterior cingulate,emotion
+G_and_S_cingul-Mid-Post,mid-posterior cingulate,movement & touch
+G_cingul-Post-dorsal,"posterior cingulate, upper",self & others
+G_cingul-Post-ventral,"posterior cingulate, lower",self & others; memory & places
+G_cuneus,cuneus,vision
+G_front_inf-Opercular,"Broca's area, opercular part",language
+G_front_inf-Orbital,"inferior frontal gyrus, orbital part",language; value; semantic memory
+G_front_inf-Triangul,"Broca's area, triangular part",language
+G_front_middle,middle frontal gyrus,attention & control
+G_front_sup,superior frontal gyrus,self & others
+G_Ins_lg_and_S_cent_ins,"insula, long gyri (back)",emotion
+G_insular_short,"insula, short gyri (front)",emotion
+G_occipital_middle,middle occipital gyrus,vision
+G_occipital_sup,superior occipital gyrus,vision
+G_oc-temp_lat-fusifor,fusiform gyrus,vision; semantic memory
+G_oc-temp_med-Lingual,lingual gyrus,vision
+G_oc-temp_med-Parahip,parahippocampal gyrus,memory & places
+G_orbital,orbitofrontal cortex,value
+G_pariet_inf-Angular,angular gyrus,language; self & others; semantic memory
+G_pariet_inf-Supramar,supramarginal gyrus,language
+G_parietal_sup,superior parietal lobule,attention & control
+G_postcentral,postcentral gyrus (touch),movement & touch
+G_precentral,precentral gyrus (movement),movement & touch
+G_precuneus,precuneus,self & others
+G_rectus,gyrus rectus,value
+G_subcallosal,subcallosal area,emotion; value
+G_temp_sup-G_T_transv,Heschl's gyrus (primary auditory),hearing
+G_temp_sup-Lateral,"superior temporal gyrus, outer",language
+G_temp_sup-Plan_polar,planum polare,hearing
+G_temp_sup-Plan_tempo,planum temporale,hearing
+G_temporal_inf,inferior temporal gyrus,vision; semantic memory
+G_temporal_middle,middle temporal gyrus,language; semantic memory
+Lat_Fis-ant-Horizont,"lateral fissure, front horizontal branch",language
+Lat_Fis-ant-Vertical,"lateral fissure, front vertical branch",language
+Lat_Fis-post,"lateral fissure, back branch",hearing
+Pole_occipital,occipital pole,vision
+Pole_temporal,temporal pole,language; self & others; semantic memory
+S_calcarine,calcarine sulcus (primary visual),vision
+S_central,central sulcus,movement & touch
+S_cingul-Marginalis,"cingulate sulcus, marginal branch",movement & touch
+S_circular_insula_ant,"insula, front edge",emotion
+S_circular_insula_inf,"insula, lower edge",emotion
+S_circular_insula_sup,"insula, upper edge",emotion
+S_collat_transv_ant,"collateral sulcus, front",memory & places
+S_collat_transv_post,"collateral sulcus, back",vision
+S_front_inf,inferior frontal sulcus,attention & control
+S_front_middle,middle frontal sulcus,attention & control
+S_front_sup,superior frontal sulcus,attention & control
+S_interm_prim-Jensen,intermediate sulcus of Jensen,attention & control
+S_intrapariet_and_P_trans,intraparietal sulcus,attention & control
+S_oc_middle_and_Lunatus,middle occipital and lunate sulci,vision
+S_oc_sup_and_transversal,superior and transverse occipital sulci,vision
+S_occipital_ant,anterior occipital sulcus,vision
+S_oc-temp_lat,lateral occipito-temporal sulcus,vision
+S_oc-temp_med_and_Lingual,medial occipito-temporal and lingual sulci,vision
+S_orbital_lateral,"orbital sulcus, outer",value
+S_orbital_med-olfact,"orbital sulcus, inner (olfactory)",value
+S_orbital-H_Shaped,"orbital sulci, H-shaped",value
+S_parieto_occipital,parieto-occipital sulcus,memory & places
+S_pericallosal,pericallosal sulcus,
+S_postcentral,postcentral sulcus,movement & touch
+S_precentral-inf-part,"precentral sulcus, lower",movement & touch
+S_precentral-sup-part,"precentral sulcus, upper",movement & touch
+S_suborbital,suborbital sulcus,value
+S_subparietal,subparietal sulcus,self & others
+S_temporal_inf,inferior temporal sulcus,language; semantic memory
+S_temporal_sup,superior temporal sulcus,language
+S_temporal_transverse,transverse temporal sulcus (auditory),hearing
