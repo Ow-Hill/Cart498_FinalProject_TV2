@@ -12,7 +12,9 @@ The website is a single local page served by Flask.
                           Tribe_Brain_to_text_prompt_routing_v3.ipynb (sections 1-6)
     templates/index.html  The page
     static/style.css      The styling
-    requirements.txt      Python packages
+    requirements.txt      Python packages for the demo (Flask only)
+    requirements-tribe.txt  Pinned packages for TRIBE v2, Qwen and the notebook
+    setup_mac.sh          Builds the environment for the real parts on a Mac
 
 ## Run it (Windows PowerShell)
 
@@ -21,9 +23,11 @@ The website is a single local page served by Flask.
     pip install -r requirements.txt
     python app.py
 
-Then open http://127.0.0.1:5000 in a browser. It runs on demo data until
-the real parts are plugged in. The venv folder is created on each computer
-and is not part of the repository.
+Then open http://127.0.0.1:5000 in a browser. With only Flask installed,
+set `USE_TRIBE = False` and `USE_LLM = False` at the top of `tribe_loop.py`
+to run on demo data; with them on, a run stops with "No module named
+'torch'". The venv folder is created on each computer and is not part of
+the repository.
 
 ## Turning on TRIBE v2 and the language model
 
@@ -34,16 +38,25 @@ The real parts live in `tribe_v3.py`, copied from the routing v3 notebook:
 
 `tribe_loop.py` calls them when its switches are on.
 
-1. Use the notebook's venv (Python 3.12, tribev2, torch 2.6, transformers):
-   `~/.venvs/tribe-evo` on the Mac, made by `setup_mac.sh`. Add Flask to it:
+1. Build the environment (Mac, needs Homebrew and git):
 
-       ~/.venvs/tribe-evo/bin/pip install flask
+       bash setup_mac.sh
 
-2. TRIBE v2 needs a Hugging Face login with access to Llama 3.2
-   (`hf auth login`). It also needs internet, because text is turned into
-   speech with Google Text-to-Speech and then transcribed. On a Mac it runs on
-   the CPU at about 40 s per new text. A CUDA GPU is used automatically when
-   there is one.
+   It installs uv and ffmpeg, creates a Python 3.12 venv at
+   `~/.venvs/tribe-evo`, installs `requirements-tribe.txt` into it, and adds
+   the "Python (tribe-evo)" kernel for the notebook. The notebook uses the
+   same venv. On Windows, the same packages are in `requirements-tribe.txt`,
+   but that setup hasn't been tried.
+2. TRIBE v2 uses Llama 3.2, which needs a Hugging Face account. Request access
+   to `meta-llama/Llama-3.2-3B` on huggingface.co, then log in:
+
+       ~/.venvs/tribe-evo/bin/hf auth login
+
+   The first run downloads about 22 GB of models. Every run needs internet,
+   because each text is turned into speech with Google Text-to-Speech and then
+   transcribed. On a Mac it runs on the CPU, at about 10 to 40 s per new text
+   depending on free memory. A CUDA GPU is used automatically when there is
+   one.
 3. Set `USE_TRIBE = True` and `USE_LLM = True` at the top of `tribe_loop.py`.
    Try each switch alone first.
 4. Start the app and open http://127.0.0.1:5001, then press "Start analyzing":

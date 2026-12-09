@@ -1,0 +1,22 @@
+# Packages for the real parts (USE_TRIBE / USE_LLM in tribe_loop.py) and the notebook. Python 3.12.
+# Pinned to the versions that ran on an Apple Silicon Mac (M4), December 2026. setup_mac.sh installs this file.
+# For the demo only, requirements.txt (Flask) is enough.
+
+# TRIBE v2, at the commit that was tested. It pins torch < 2.7, numpy 2.2.6, neuralset and exca.
+tribev2 @ git+https://github.com/facebookresearch/tribev2.git@af58661791a351a448a489042a28f6c37e1c14b7
+torch==2.6.0
+torchvision==0.21.0
+
+# Qwen variant generator, brain atlas, tables
+transformers==5.27.0
+huggingface_hub==2.6.0
+nilearn==0.14.1
+pandas==3.1.2
+
+# English model TRIBE uses to split sentences. Without it, it is downloaded during the first run.
+en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl
+
+# Website, notebook kernel and the notebook's plots
+flask==3.1.3
+ipykernel==7.4.0
+matplotlib==3.11.2
