@@ -2,9 +2,16 @@ import threading
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
-from werkzeug.utils import secure_filename
+from werkzeug.utils import secure_filename, send_file
 
 import tribe_loop
+
+import base64
+import openai
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -45,7 +52,9 @@ def run_job(reference):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        image=image_base64 if (image_base64 := job.get("final_text")) else None,)
 
 
 @app.route("/start", methods=["POST"])
@@ -67,9 +76,49 @@ def start():
     stop_requested.clear()
     job.update(state="running", generation=0, history=[], final_text="", error="")
     threading.Thread(target=run_job, args=(reference,), daemon=True).start()
-    # IMG_CALL add function call for img
+
     return jsonify(ok=True)
 
+def generateImage():
+    image_base64 = None
+    if job["final_text"] != "":
+        imageResponse = openai.responses.create(
+                model="gpt-5.6-luna",
+                input=[
+                    {
+                        "role": "developer",
+                        "content": (
+                            "You are an AI that creates illustrations based on text prompts. "
+                            "Create an image that emulates the feelings the prompt describes "
+                        ),
+                    },
+                    {"role": "user", "content": job["final_text"]},
+                ],
+                tools=[
+                    {
+                        "type": "image_generation",
+                        "model": "gpt-image-2.5-sunburst",
+                        "size": "1024x1024",
+                    }
+                ],
+            )
+        image_data = [
+                output.result
+                for output in imageResponse.output
+                if output.type == "image_generation_call"
+            ]
+        
+        if image_data:
+                image_base64 = image_data[0]
+
+    if image_data:
+        return render_template("image.html", image=image_base64)
+    else:
+        return None
+
+@app.route("/image")
+def image():
+    return send_file("output.png", mimetype="image/png")
 
 @app.route("/status")
 def status():
@@ -80,7 +129,6 @@ def status():
 def stop():
     stop_requested.set()
     return jsonify(ok=True)
-
 
 if __name__ == "__main__":
     app.run(debug=True, use_reloader=False)
